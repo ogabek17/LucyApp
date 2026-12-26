@@ -1,0 +1,2 @@
+# LucyApp
+Lucy Android assistant
