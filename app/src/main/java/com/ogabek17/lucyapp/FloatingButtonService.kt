@@ -275,14 +275,68 @@ class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
                     floatingButton.setBackgroundColor(Color.RED)
                     startListening()
                     true
-                }
-                MotionEvent.ACTION_UP -> {
-                    speechRecognizer?.stopListening()
+                        val touchSlop = ViewConfiguration.get(floatingButton.context).scaledTouchSlop
+        val screenWidth = resources.displayMetrics.widthPixels
+        var initialX = 0
+        var initialY = 0
+        var initialTouchX = 0f
+        var initialTouchY = 0f
+        var isDragging = false
+
+        setLucyCircleColor(Color.parseColor("#0288D1"))
+
+        floatingButton.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    initialX = params.x
+                    initialY = params.y
+                    initialTouchX = event.rawX
+                    initialTouchY = event.rawY
+                    isDragging = false
                     true
                 }
+
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = (event.rawX - initialTouchX).toInt()
+                    val dy = (event.rawY - initialTouchY).toInt()
+
+                    if (!isDragging && (abs(dx) > touchSlop || abs(dy) > touchSlop)) {
+                        isDragging = true
+                    }
+
+                    if (isDragging) {
+                        params.x = initialX + dx
+                        params.y = initialY + dy
+                        windowManager.updateViewLayout(floatingButton, params)
+                    }
+                    true
+                }
+
+                MotionEvent.ACTION_UP -> {
+                    if (isDragging) {
+                        val centerX = params.x + floatingButton.width / 2
+                        params.x = if (centerX < screenWidth / 2) {
+                            0
+                        } else {
+                            (screenWidth - floatingButton.width).coerceAtLeast(0)
+                        }
+                        windowManager.updateViewLayout(floatingButton, params)
+                    } else {
+                        view.performClick()
+                        startListening()
+                    }
+                    true
+                }
+
+                MotionEvent.ACTION_CANCEL -> {
+                    isDragging = false
+                    true
+                }
+
                 else -> false
             }
         }
+
 
         windowManager.addView(floatingButton, params)
     }
