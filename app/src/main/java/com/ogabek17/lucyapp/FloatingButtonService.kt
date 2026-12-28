@@ -25,6 +25,9 @@ import android.widget.Button
 import androidx.core.app.NotificationCompat
 import java.util.Calendar
 import java.util.Locale
+import android.graphics.drawable.GradientDrawable
+import android.view.ViewConfiguration
+import kotlin.math.abs
 
 class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
 
@@ -268,13 +271,6 @@ class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
             x = 50
             y = 400
         }
-
-        floatingButton.setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    floatingButton.setBackgroundColor(Color.RED)
-                    startListening()
-                    true
                         val touchSlop = ViewConfiguration.get(floatingButton.context).scaledTouchSlop
         val screenWidth = resources.displayMetrics.widthPixels
         var initialX = 0
@@ -350,8 +346,9 @@ class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun resetButton() {
-        floatingButton.setBackgroundColor(Color.parseColor("#2196F3"))
+    setLucyCircleColor(Color.parseColor("#0288D1"))
     }
+    
 
     override fun onDestroy() {
         super.onDestroy()
@@ -361,4 +358,12 @@ class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+}
+    private fun setLucyCircleColor(color: Int) {
+        val drawable = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(color)
+        }
+        floatingButton.background = drawable
+    }
 }
