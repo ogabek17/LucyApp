@@ -70,7 +70,16 @@ class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
             .setContentText("Gapirish uchun tugmani bosib turing")
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .build()
-        startForeground(1, notification)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(
+                1,
+                notification,
+                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
+        } else {
+            startForeground(1, notification)
+                }
+                
     }
 
     private fun setupSpeechRecognizer() {
