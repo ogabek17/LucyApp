@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    
     <application
         android:label="LucyApp"
         android:theme="@style/Theme.Material3.DayNight.NoActionBar">
@@ -13,7 +16,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
+<service
+    android:name=".FloatingButtonService"
+    android:exported="false" />
+        
         <service
             android:name=".LucyNotificationService"
             android:exported="true"
