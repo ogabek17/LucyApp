@@ -45,11 +45,25 @@ class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
         setupFloatingButton()
     }
 
-    override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) {
-            tts?.language = Locale("uz", "UZ")
-            ttsReady = true
+override fun onInit(status: Int) {
+    if (status == TextToSpeech.SUCCESS) {
+        val uzResult = tts?.setLanguage(Locale("uz", "UZ"))
+        val hasUz = uzResult != TextToSpeech.LANG_MISSING_DATA &&
+            uzResult != TextToSpeech.LANG_NOT_SUPPORTED
+
+        if (!hasUz) {
+            val ruResult = tts?.setLanguage(Locale("ru", "RU"))
+            if (ruResult == TextToSpeech.LANG_MISSING_DATA ||
+                ruResult == TextToSpeech.LANG_NOT_SUPPORTED
+            ) {
+                tts?.language = Locale.US
+            }
         }
+        ttsReady = true
+    }
+}
+
+        
     }
 
     private fun speak(text: String) {
@@ -94,8 +108,12 @@ class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
             override fun onError(error: Int) {
-                resetButton()
+    resetButton()
+    speechRecognizer?.destroy()
+    speechRecognizer = null
+    setupSpeechRecognizer()
             }
+            
             override fun onResults(results: Bundle?) {
                 val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 handleCommand(spoken)
@@ -110,6 +128,16 @@ class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
         val text = rawText.lowercase(Locale.ROOT).trim()
         if (text.isEmpty()) return
 
+        if (
+    text.contains("kim yozgan") ||
+    text.contains("kim yaratgan") ||
+    text.contains("ким ёзган") ||
+    text.contains("ким яратган")
+) {
+    speak("Meni Ogʻabek va AI yordamida loyihalashgan.")
+    return
+        }
+        
         // 1. Kalkulyator
         val calcMatch = Regex("""(-?\d+(?:[.,]\d+)?)\s*([+\-*/xX×÷]|qo'sh|ayir|ko'paytir|bo'l)\s*(-?\d+(?:[.,]\d+)?)""")
             .find(text)
