@@ -357,8 +357,8 @@ class FloatingButtonService : Service(), TextToSpeech.OnInitListener {
         tts?.shutdown()
     }
 
-    override fun onBind(intent: Intent?): IBinder? = null
-}
+        override fun onBind(intent: Intent?): IBinder? = null
+
     private fun setLucyCircleColor(color: Int) {
         val drawable = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
